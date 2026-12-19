@@ -1,0 +1,11 @@
+## Interface: 16001, 16002
+## Title: Comfy Types
+## Notes: Biome types for your zone, and your target's creature type and family.
+## Author: The Comfy Wizard
+## Version: 1.9.0
+## SavedVariables: ComfyTypesDB
+## OptionalDeps: LibSharedMedia-3.0
+
+Data.lua
+Core.lua
+Options.lua
