@@ -1,30 +1,74 @@
 # Comfy Types
 
-A small World of Warcraft: Forever addon that shows:
+A small, lightweight addon for **World of Warcraft: Forever** that shows the biomes where you are and the
+creature type and family of your target, for gear bonuses that only work in certain places or against
+certain creatures.
 
-- the biomes of the area you are in
-- the time of day and the season
-- your target's name, creature type and creature family
+Created by **The Comfy Wizard**, WoW Forever Rogue Theorycrafter.
+
+## Features
+
+- A compact window with your biomes, the time of day, the season and your target's details
+- Drag it anywhere, resize it from the bottom right corner, or lock it in place
+- Separate font, size and color settings for labels and values
+- Position, size, lock state and settings are remembered between sessions
 
 ## Commands
 
 | Command | What it does |
 | --- | --- |
 | `/comfy` | Show or hide the window |
-| `/comfy options` | Open the options |
+| `/comfy options` | Open the options (not available during combat) |
 | `/comfy reset` | Reset all settings, after a confirmation |
 
-The window can be dragged, resized from its bottom right corner, and locked. Fonts, colors and which lines
-show are set under Options > AddOns > Comfy Types.
+## Window buttons
 
-## Notes
+| Button | What it does |
+| --- | --- |
+| Lock | Lock or unlock dragging and resizing |
+| Cog | Open the options |
+| X | Hide the window (`/comfy` brings it back) |
 
-- **Biomes** come from a table built from the game's `AreaTable` and `AreaGroupMember` data (build
-  1.60.1.71542). The biome group names follow [WoWSims](https://github.com/wowsims/forever).
-- **Season** is not exposed by the game. "Auto" estimates it from the month of the server's date
-  (March to May is Spring, and so on), and it can be set by hand.
-- The game can hide a target's details in some situations; the window then shows "Hidden".
+## Where each field comes from
+
+| Field | Source | Possible values |
+| --- | --- | --- |
+| **Biome** | Your sub-zone or zone, looked up in a table built from the game's `AreaTable` and `AreaGroupMember` data. A sub-zone also has the biomes of the zones around it. | Forest / Grassland, Mountainous, Snowy, Desert, Swamp, Wasteland, Haunted, Cavernous, Volcanic, Stronghold / City (one or more), `None`, or `Unknown area` |
+| **Time** | The game's `C_DateAndTime.IsDayTime()` | `Day` or `Night` |
+| **Season** | An **estimate**: the game does not report a season. "Auto" uses the month of the server's date, or you can choose one. | Spring (March to May), Summer (June to August), Autumn (September to November), Winter (December to February) |
+| **Target** | `UnitName("target")` | The name, or `No target` |
+| **Type** | `UnitCreatureType("target")` | Beast, Humanoid, Undead and so on, or `None` |
+| **Family** | `UnitCreatureFamily("target")` | Wolf, Spider and so on, or `None` for creatures without a family |
+
+The game can hide a target's details in some situations. The fields then show `Hidden`.
+
+The biome table was built from game build 1.60.1.71542, so a patch that changes zones needs a new one. The
+biome group names follow [WoWSims](https://github.com/wowsims/forever).
+
+## Options
+
+Found under **Options > AddOns > Comfy Types**, or with `/comfy options`.
+
+| Option | Default |
+| --- | --- |
+| Label font, size (8 to 24) and color | Friz Quadrata, 13, gold |
+| Value font, size (8 to 24) and color | Friz Quadrata, 13, white |
+| Background color | Near black |
+| Background opacity | 85% |
+| Border color | Black |
+| Show heading | On |
+| Show time of day | On |
+| Show season | On |
+| Season | Auto (by server date) |
+| Reset to defaults | Also restores the window's size and position, and unlocks it |
+
+Fonts shared by other addons through LibSharedMedia appear in the font lists. The button icons follow the
+border color, and turn gray when that color would not show against the background.
 
 ## Install
 
-Copy this folder to `World of Warcraft/_forever_/Interface/AddOns/comfytypes`.
+Copy this folder to `World of Warcraft/_forever_/Interface/AddOns/comfytypes`, then restart the game.
+
+## License
+
+[MIT](LICENSE)
