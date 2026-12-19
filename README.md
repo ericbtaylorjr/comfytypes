@@ -8,6 +8,8 @@ certain creatures.
 
 Created by **The Comfy Wizard**, WoW Forever Rogue Theorycrafter.
 
+![The Comfy Types window](assets/screenshots/window.png)
+
 ## Features
 
 - A compact window with your biomes, the time of day, the season and your target's details
@@ -70,6 +72,8 @@ Found under **Options > AddOns > Comfy Types**, or with `/comfy options`.
 
 Fonts shared by other addons through LibSharedMedia appear in the font lists. The button icons follow the
 border color, and turn gray when that color would not show against the background.
+
+<img src="assets/screenshots/options.png" alt="The Comfy Types options page" width="640">
 
 ## Install
 
