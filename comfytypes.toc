@@ -15,6 +15,7 @@
 ## Version: 1.12.0
 ## IconTexture: Interface\AddOns\comfytypes\Media\logo
 ## X-License: MIT
+## X-Curse-Project-ID: 1887765
 ## SavedVariables: ComfyTypesDB
 ## OptionalDeps: LibSharedMedia-3.0
 
