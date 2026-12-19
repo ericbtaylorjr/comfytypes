@@ -1,10 +1,11 @@
 local addonName, ns = ...
+local L = ns.L
 
 ns.defaults = {
-  labelFont = "Friz Quadrata",
+  labelFont = "Game default",
   labelSize = 13,
   labelColor = { r = 1, g = 0.82, b = 0 },
-  valueFont = "Friz Quadrata",
+  valueFont = "Game default",
   valueSize = 13,
   valueColor = { r = 1, g = 1, b = 1 },
   bgColor = { r = 0.06, g = 0.06, b = 0.08 },
@@ -20,6 +21,8 @@ ns.defaults = {
 }
 
 ns.fonts = {
+  -- The client's own font, which has the characters its language needs.
+  ["Game default"] = STANDARD_TEXT_FONT,
   ["Friz Quadrata"] = "Fonts\\FRIZQT__.TTF",
   ["Arial Narrow"] = "Fonts\\ARIALN.TTF",
   ["Morpheus"] = "Fonts\\MORPHEUS.TTF",
@@ -96,19 +99,19 @@ end
 -- A sub-zone counts as every zone around it too, so collect biomes up the chain.
 local function CurrentBiomes()
   local id = CurrentArea()
-  if not id then return "Unknown area" end
+  if not id then return L["Unknown area"] end
   local seen, list = {}, {}
   while id and ns.areas[id] do
     local area = ns.areas[id]
     for i = 3, #area do
       if not seen[area[i]] then
         seen[area[i]] = true
-        list[#list + 1] = area[i]
+        list[#list + 1] = L[area[i]]
       end
     end
     id = area[2]
   end
-  if #list == 0 then return "None" end
+  if #list == 0 then return L["None"] end
   table.sort(list)
   return table.concat(list, ", ")
 end
@@ -118,8 +121,8 @@ end
 ---------------------------------------------------------------------------
 
 local function TimeOfDay()
-  if not (C_DateAndTime and C_DateAndTime.IsDayTime) then return "Unknown" end
-  return C_DateAndTime.IsDayTime() and "Day" or "Night"
+  if not (C_DateAndTime and C_DateAndTime.IsDayTime) then return L["Unknown"] end
+  return C_DateAndTime.IsDayTime() and L["Day"] or L["Night"]
 end
 
 ns.seasons = { "Auto", "Spring", "Summer", "Autumn", "Winter" }
@@ -131,8 +134,8 @@ local monthSeason = {
 }
 
 local function Season()
-  if ns.db.season ~= "Auto" then return ns.db.season end
-  return monthSeason[C_DateAndTime.GetCurrentCalendarTime().month]
+  if ns.db.season ~= "Auto" then return L[ns.db.season] end
+  return L[monthSeason[C_DateAndTime.GetCurrentCalendarTime().month]]
 end
 
 ---------------------------------------------------------------------------
@@ -145,18 +148,18 @@ end
 
 local function TargetInfo()
   if not UnitExists("target") then
-    return "No target", "-", "-"
+    return L["No target"], "-", "-"
   end
   if C_Secrets and C_Secrets.ShouldUnitIdentityBeSecret and C_Secrets.ShouldUnitIdentityBeSecret("target") then
-    return "Hidden by the game", "Hidden", "Hidden"
+    return L["Hidden by the game"], L["Hidden"], L["Hidden"]
   end
   local name = UnitName("target")
   local creatureType = UnitCreatureType("target")
   local family = UnitCreatureFamily("target")
   if IsSecret(name) or IsSecret(creatureType) or IsSecret(family) then
-    return "Hidden by the game", "Hidden", "Hidden"
+    return L["Hidden by the game"], L["Hidden"], L["Hidden"]
   end
-  return name or "Unknown", creatureType or "None", family or "None"
+  return name or L["Unknown"], creatureType or L["None"], family or L["None"]
 end
 
 ---------------------------------------------------------------------------
@@ -164,8 +167,9 @@ end
 ---------------------------------------------------------------------------
 
 local PADDING = 10
--- The space the lock, cog and close buttons take from the top right corner.
-local BUTTONS_WIDTH, BUTTONS_HEIGHT = 68, 26
+-- The space the column of close, cog and lock buttons takes from the top right corner, and the least height
+-- that holds the column with the resize corner under it.
+local BUTTONS_WIDTH, BUTTONS_HEIGHT, MIN_HEIGHT = 30, 68, 88
 local MIN_WIDTH, MAX_WIDTH, MAX_HEIGHT = 180, 800, 600
 
 local window = CreateFrame("Frame", "ComfyTypesWindow", UIParent, "BackdropTemplate")
@@ -208,6 +212,18 @@ local function IconButton(name, size)
   button:HookScript("OnLeave", function(self) self.icon:SetAlpha(0.75) end)
   buttons[#buttons + 1] = button
   return button
+end
+
+-- text is a function, so a tooltip can follow the button's state.
+local function ShowTooltip(owner, text)
+  GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
+  GameTooltip:SetText(text())
+  GameTooltip:Show()
+end
+
+local function AddTooltip(button, text)
+  button:HookScript("OnEnter", function(self) ShowTooltip(self, text) end)
+  button:HookScript("OnLeave", function() GameTooltip:Hide() end)
 end
 
 -- The border color, unless it would vanish into the background (black on black by default).
@@ -265,13 +281,15 @@ title:SetPoint("TOPLEFT", PADDING, -PADDING)
 local close = IconButton("close", ICON_SIZE)
 close:SetPoint("TOPRIGHT", -8, -8)
 close:HookScript("OnClick", function() ns.SetShown(false) end)
+AddTooltip(close, function() return L["Close window"] end)
 
 local cog = IconButton("cog", ICON_SIZE)
-cog:SetPoint("RIGHT", close, "LEFT", -ICON_GAP, 0)
+cog:SetPoint("TOP", close, "BOTTOM", 0, -ICON_GAP)
 cog:SetScript("OnClick", function() ns.OpenOptions() end)
+AddTooltip(cog, function() return L["Open options"] end)
 
 local lock = IconButton("unlock", ICON_SIZE)
-lock:SetPoint("RIGHT", cog, "LEFT", -ICON_GAP, 0)
+lock:SetPoint("TOP", cog, "BOTTOM", 0, -ICON_GAP)
 
 -- Shows the current state on the icon and hides the resize corner while locked.
 local function UpdateLock()
@@ -279,19 +297,16 @@ local function UpdateLock()
   grip:SetShown(not ns.db.locked)
 end
 
-local function LockTooltip()
-  GameTooltip:SetOwner(lock, "ANCHOR_TOP")
-  GameTooltip:SetText(ns.db.locked and "Locked: click to unlock" or "Unlocked: click to lock")
-  GameTooltip:Show()
+local function LockText()
+  return ns.db.locked and L["Unlock window"] or L["Lock window"]
 end
 
 lock:SetScript("OnClick", function()
   ns.db.locked = not ns.db.locked
   UpdateLock()
-  LockTooltip()
+  ShowTooltip(lock, LockText)
 end)
-lock:HookScript("OnEnter", LockTooltip)
-lock:HookScript("OnLeave", function() GameTooltip:Hide() end)
+AddTooltip(lock, LockText)
 
 local rows = {}
 for i = 1, 6 do
@@ -329,26 +344,26 @@ local function Show(entries)
       row.label:SetPoint("TOPLEFT", PADDING, -(y + labelDrop))
       row.value:ClearAllPoints()
       row.value:SetPoint("TOPLEFT", x, -(y + valueDrop))
-      -- Without the heading, the top rows sit beside the buttons and wrap short of them.
-      local right = (not db.showTitle and y < BUTTONS_HEIGHT) and BUTTONS_WIDTH or PADDING
+      -- Rows beside the buttons wrap short of them.
+      local right = y < BUTTONS_HEIGHT and BUTTONS_WIDTH or PADDING
       row.value:SetWidth(math.max(20, width - x - right))
       row.value:SetText(entry[2])
       y = y + math.max(row.label:GetStringHeight() + labelDrop, row.value:GetStringHeight() + valueDrop) + 4
     end
   end
   -- The chosen height, but never so short that the text spills out.
-  window:SetHeight(math.max(y + PADDING, db.height or 0))
+  window:SetHeight(math.max(y + PADDING, db.height or 0, MIN_HEIGHT))
 end
 
 function ns.Refresh()
   if not ns.db or not window:IsShown() then return end
   local name, creatureType, family = TargetInfo()
-  local entries = { { "Biome", CurrentBiomes() } }
-  if ns.db.showTime then entries[#entries + 1] = { "Time", TimeOfDay() } end
-  if ns.db.showSeason then entries[#entries + 1] = { "Season", Season() } end
-  entries[#entries + 1] = { "Target", name }
-  entries[#entries + 1] = { "Type", creatureType }
-  entries[#entries + 1] = { "Family", family }
+  local entries = { { L["Biome"], CurrentBiomes() } }
+  if ns.db.showTime then entries[#entries + 1] = { L["Time"], TimeOfDay() } end
+  if ns.db.showSeason then entries[#entries + 1] = { L["Season"], Season() } end
+  entries[#entries + 1] = { L["Target"], name }
+  entries[#entries + 1] = { L["Type"], creatureType }
+  entries[#entries + 1] = { L["Family"], family }
   Show(entries)
 end
 
@@ -462,6 +477,6 @@ SlashCmdList.COMFYTYPES = function(message)
   elseif command == "reset" then
     StaticPopup_Show("COMFYTYPES_RESET")
   else
-    print("Comfy Types commands: /comfy (show or hide), /comfy options, /comfy reset")
+    print(L["Comfy Types commands: /comfy (show or hide), /comfy options, /comfy reset"])
   end
 end

@@ -1,11 +1,24 @@
 ## Interface: 16001, 16002
 ## Title: Comfy Types
 ## Notes: Biome types for your zone, and your target's creature type and family.
+## Notes-deDE: Biome deines Gebiets sowie Kreaturentyp und -familie deines Ziels.
+## Notes-frFR: Biomes de votre zone, type et famille de créature de votre cible.
+## Notes-esES: Biomas de tu zona y tipo y familia de criatura de tu objetivo.
+## Notes-esMX: Biomas de tu zona y tipo y familia de criatura de tu objetivo.
+## Notes-itIT: Biomi della tua zona, tipo e famiglia di creatura del bersaglio.
+## Notes-ptBR: Biomas da sua área e tipo e família de criatura do seu alvo.
+## Notes-ruRU: Биомы вашей местности, тип и семейство существа вашей цели.
+## Notes-koKR: 현재 지역의 생물 군계와 대상의 생명체 유형 및 계열.
+## Notes-zhCN: 显示所在区域的生态环境，以及目标的生物类型和族群。
+## Notes-zhTW: 顯示所在區域的生態環境，以及目標的生物類型和族群。
 ## Author: The Comfy Wizard
-## Version: 1.9.0
+## Version: 1.12.0
+## IconTexture: Interface\AddOns\comfytypes\Media\logo
+## X-License: MIT
 ## SavedVariables: ComfyTypesDB
 ## OptionalDeps: LibSharedMedia-3.0
 
+Locales.lua
 Data.lua
 Core.lua
 Options.lua

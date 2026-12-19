@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 local category
 
@@ -8,19 +9,19 @@ local refreshers = {}
 local function Label(panel, text, y)
   local label = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
   label:SetPoint("TOPLEFT", 16, y)
-  label:SetText(text)
+  label:SetText(L[text])
   return label
 end
 
 local function FontDropdown(panel, text, y, key)
   Label(panel, text, y)
   local dropdown = CreateFrame("DropdownButton", nil, panel, "WowStyle1DropdownTemplate")
-  dropdown:SetPoint("TOPLEFT", 200, y + 6)
+  dropdown:SetPoint("TOPLEFT", 240, y + 6)
   dropdown:SetWidth(220)
   dropdown:SetupMenu(function(_, root)
     root:SetScrollMode(400)
     for _, name in ipairs(ns.FontList()) do
-      root:CreateRadio(name,
+      root:CreateRadio(L[name],
         function() return ns.db[key] == name end,
         function()
           ns.db[key] = name
@@ -34,7 +35,7 @@ end
 local function Slider(panel, text, y, min, max, step, format, get, set)
   Label(panel, text, y)
   local slider = CreateFrame("Slider", nil, panel, "UISliderTemplate")
-  slider:SetPoint("TOPLEFT", 200, y + 2)
+  slider:SetPoint("TOPLEFT", 240, y + 2)
   slider:SetSize(220, 17)
   slider:SetMinMaxValues(min, max)
   slider:SetValueStep(step)
@@ -57,7 +58,7 @@ end
 local function ColorSwatch(panel, text, y, key)
   Label(panel, text, y)
   local button = CreateFrame("Button", nil, panel, "BackdropTemplate")
-  button:SetPoint("TOPLEFT", 200, y + 4)
+  button:SetPoint("TOPLEFT", 240, y + 4)
   button:SetSize(40, 20)
   button:SetBackdrop({
     bgFile = "Interface\\Buttons\\WHITE8X8",
@@ -92,7 +93,7 @@ end
 local function Checkbox(panel, text, y, key)
   Label(panel, text, y)
   local box = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
-  box:SetPoint("TOPLEFT", 196, y + 8)
+  box:SetPoint("TOPLEFT", 236, y + 8)
   box:SetSize(28, 28)
   box:SetChecked(ns.db[key])
   box:SetScript("OnClick", function(self)
@@ -105,11 +106,11 @@ end
 local function SeasonDropdown(panel, y)
   Label(panel, "Season", y)
   local dropdown = CreateFrame("DropdownButton", nil, panel, "WowStyle1DropdownTemplate")
-  dropdown:SetPoint("TOPLEFT", 200, y + 6)
+  dropdown:SetPoint("TOPLEFT", 240, y + 6)
   dropdown:SetWidth(220)
   dropdown:SetupMenu(function(_, root)
     for _, name in ipairs(ns.seasons) do
-      root:CreateRadio(name == "Auto" and "Auto (by server date)" or name,
+      root:CreateRadio(name == "Auto" and L["Auto (by server date)"] or L[name],
         function() return ns.db.season == name end,
         function()
           ns.db.season = name
@@ -121,7 +122,7 @@ local function SeasonDropdown(panel, y)
 end
 
 StaticPopupDialogs["COMFYTYPES_RESET"] = {
-  text = "Reset all Comfy Types settings to their defaults, including the window's size and position?",
+  text = L["Reset all Comfy Types settings to their defaults, including the window's size and position?"],
   button1 = YES,
   button2 = NO,
   OnAccept = function()
@@ -142,9 +143,9 @@ function ns.RegisterOptions()
   heading:SetText("Comfy Types")
 
   local reset = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-  reset:SetSize(140, 24)
-  reset:SetPoint("TOPRIGHT", -16, -12)
-  reset:SetText("Reset to defaults")
+    reset:SetPoint("TOPRIGHT", -16, -12)
+  reset:SetText(L["Reset to defaults"])
+  reset:SetSize(math.max(140, reset:GetFontString():GetStringWidth() + 24), 24)
   reset:SetScript("OnClick", function() StaticPopup_Show("COMFYTYPES_RESET") end)
 
   -- Built on first show, so fonts from other addons are in the list.
@@ -183,7 +184,7 @@ end
 
 function ns.OpenOptions()
   if InCombatLockdown() then
-    print("Comfy Types: options can't be opened from here during combat.")
+    print(L["Comfy Types: options can't be opened from here during combat."])
     return
   end
   Settings.OpenToCategory(category:GetID())

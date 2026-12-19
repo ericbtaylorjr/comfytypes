@@ -1,3 +1,5 @@
+<img src="assets/logo.png" alt="The Comfy Wizard logo" width="160">
+
 # Comfy Types
 
 A small, lightweight addon for **World of Warcraft: Forever** that shows the biomes where you are and the
@@ -12,6 +14,8 @@ Created by **The Comfy Wizard**, WoW Forever Rogue Theorycrafter.
 - Drag it anywhere, resize it from the bottom right corner, or lock it in place
 - Separate font, size and color settings for labels and values
 - Position, size, lock state and settings are remembered between sessions
+- Available in English, German, French, Spanish (Spain and Latin America), Italian, Brazilian Portuguese,
+  Russian, Korean, and Simplified and Traditional Chinese
 
 ## Commands
 
@@ -23,11 +27,13 @@ Created by **The Comfy Wizard**, WoW Forever Rogue Theorycrafter.
 
 ## Window buttons
 
+Stacked in the top right corner, from top to bottom:
+
 | Button | What it does |
 | --- | --- |
-| Lock | Lock or unlock dragging and resizing |
-| Cog | Open the options |
 | X | Hide the window (`/comfy` brings it back) |
+| Cog | Open the options |
+| Lock | Lock or unlock dragging and resizing |
 
 ## Where each field comes from
 
@@ -51,8 +57,8 @@ Found under **Options > AddOns > Comfy Types**, or with `/comfy options`.
 
 | Option | Default |
 | --- | --- |
-| Label font, size (8 to 24) and color | Friz Quadrata, 13, gold |
-| Value font, size (8 to 24) and color | Friz Quadrata, 13, white |
+| Label font, size (8 to 24) and color | Game default, 13, gold |
+| Value font, size (8 to 24) and color | Game default, 13, white |
 | Background color | Near black |
 | Background opacity | 85% |
 | Border color | Black |
