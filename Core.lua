@@ -185,15 +185,24 @@ window:SetMovable(true)
 window:EnableMouse(true)
 window:RegisterForDrag("LeftButton")
 window:SetScript("OnDragStart", function(self)
-  if not ns.db.locked then self:StartMoving() end
+  if ns.db.locked then return end
+  self.dragging = true
+  self:StartMoving()
 end)
-local function SavePosition()
-  local point, _, relativePoint, x, y = window:GetPoint()
-  ns.db.position = { point, relativePoint, x, y }
+-- The window is always held by its top left corner, so it grows downward and to the right. The game picks
+-- its own anchor for a dragged frame, so it is set again after a move and saved that way.
+local function AnchorTopLeft()
+  local left, top = window:GetLeft(), window:GetTop()
+  if not left or not top then return end
+  local x, y = left, top - UIParent:GetHeight()
+  window:ClearAllPoints()
+  window:SetPoint("TOPLEFT", UIParent, "TOPLEFT", x, y)
+  ns.db.position = { "TOPLEFT", "TOPLEFT", x, y }
 end
 window:SetScript("OnDragStop", function(self)
   self:StopMovingOrSizing()
-  SavePosition()
+  self.dragging = false
+  AnchorTopLeft()
 end)
 
 -- Every button uses a white texture from Media, tinted to match the border.
@@ -250,7 +259,7 @@ end
 local function StopSizing()
   if not grip:GetScript("OnUpdate") then return end
   grip:SetScript("OnUpdate", nil)
-  SavePosition()
+  AnchorTopLeft()
 end
 
 grip:SetScript("OnMouseDown", function(_, button)
@@ -353,6 +362,8 @@ local function Show(entries)
   end
   -- The chosen height, but never so short that the text spills out.
   window:SetHeight(math.max(y + PADDING, db.height or 0, MIN_HEIGHT))
+  -- Done once the height is right, so a window saved or reset to another anchor stays where it was.
+  if not window.dragging and window:GetPoint() ~= "TOPLEFT" then AnchorTopLeft() end
 end
 
 function ns.Refresh()
